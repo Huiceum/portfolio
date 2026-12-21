@@ -91,10 +91,14 @@ td:first-child{color:var(--muted);white-space:nowrap;width:120px}
 /* about */
 .about{max-width:1440px;margin:0 auto;padding:64px 40px 48px;display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center}
 .photos{position:relative;width:300px;height:340px}
-.photos img{position:absolute;object-fit:cover;border:1px solid var(--line)}
+.photos img{position:absolute;object-fit:cover;border:1px solid var(--line);cursor:zoom-in;transition:transform .3s,box-shadow .3s}
+.photos img:hover{transform:translateY(-6px);box-shadow:0 12px 28px rgba(0,0,0,.18);z-index:3}
 .photos .p1{width:230px;height:280px;left:0;top:0;z-index:1}
-.photos .p2{width:150px;height:188px;right:0;bottom:0;z-index:2;border:6px solid #fff;box-shadow:0 0 0 1px var(--line);filter:grayscale(1);transition:filter .3s}
-.photos:hover .p2{filter:none}
+.photos .p2{width:150px;height:168px;right:0;bottom:0;z-index:2;border:6px solid #fff;box-shadow:0 0 0 1px var(--line);object-position:top}
+.zoom{position:fixed;inset:0;z-index:80;background:rgba(20,20,20,.85);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;cursor:zoom-out}
+.zoom.open{opacity:1;visibility:visible}
+.zoom img{max-width:90vw;max-height:90vh;object-fit:contain;transform:scale(.96);transition:transform .3s}
+.zoom.open img{transform:none}
 .about .k{font-size:12px;letter-spacing:.24em;color:var(--muted)}
 .about h1{font-size:44px;line-height:1.2;margin:8px 0 4px}
 .about h1 small{font-size:18px;font-weight:400;color:var(--muted);margin-left:12px;letter-spacing:.06em}
@@ -127,7 +131,7 @@ td:first-child{color:var(--muted);white-space:nowrap;width:120px}
 <body>
 <header><b>蔡宇風</b><span>PORTFOLIO</span></header>
 <section class="about">
-  <div class="photos"><img class="p1" src="assets/me_formal.jpg" alt="蔡宇風"><img class="p2" src="assets/me_casual.jpg" alt=""></div>
+  <div class="photos"><img class="p1" src="assets/me_casual.jpg" alt="蔡宇風"><img class="p2" src="assets/me_formal.jpg" alt="蔡宇風 證件照"></div>
   <div>
     <div class="k">ABOUT</div>
     <h1>蔡宇風<small>Yu-Fong Tsai</small></h1>
@@ -149,6 +153,7 @@ td:first-child{color:var(--muted);white-space:nowrap;width:120px}
   <div class="tl-info" id="tlInfo"><div class="d">—</div><div><b>點選時間軸上的項目</b><p>可以用上方分類篩選。</p></div></div>
 </section>
 <footer>© 2026 蔡宇風</footer>
+<div class="zoom" id="zoom"><img alt=""></div>
 
 <div class="layer" id="layer"><button class="close" id="close" aria-label="關閉">✕</button><article class="sheet" id="sheet"></article></div>
 
@@ -328,6 +333,9 @@ document.getElementById('close').onclick=closeP;
 layer.onclick=e=>{if(e.target===layer)closeP()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
 
+const zoom=document.getElementById('zoom');
+document.querySelectorAll('.photos img').forEach(im=>im.onclick=()=>{zoom.firstChild.src=im.src;zoom.classList.add('open')});
+zoom.onclick=()=>zoom.classList.remove('open');addEventListener('keydown',e=>{if(e.key==='Escape')zoom.classList.remove('open')});
 /* ---------- timeline ---------- */
 (function(){
 const NOW=[2026,12],START=[2021,7],END=[2027,3];
