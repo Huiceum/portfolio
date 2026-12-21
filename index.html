@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>蔡宇風｜作品集</title>
+<style>
+:root{--ink:#252525;--muted:#6b6b6b;--line:#e6e6e6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Helvetica Neue",sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+a{color:inherit}
+img{display:block;max-width:100%}
+header{max-width:1440px;margin:0 auto;padding:56px 40px 28px;display:flex;justify-content:space-between;align-items:flex-end}
+header b{font-size:22px;letter-spacing:.12em}
+header span{font-size:13px;color:var(--muted);letter-spacing:.2em}
+.grid{max-width:1440px;margin:0 auto;padding:4px 40px 80px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.card{cursor:pointer}
+.th{position:relative;aspect-ratio:4/3;overflow:hidden;background:#f4f4f4;border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;object-position:top}
+.th .ov{position:absolute;inset:0;background:rgba(37,37,37,.82);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;opacity:0;transition:opacity .25s}
+.card:hover .ov{opacity:1}
+.ov b{font-size:15px;line-height:1.45}
+.ov span{font-size:12px;color:#c9c9c9;margin-top:4px}
+.tag{position:absolute;top:8px;left:8px;display:flex;align-items:center;gap:5px;background:var(--ink);color:#fff;font-size:11px;padding:3px 8px;z-index:1}
+.demo{position:absolute;top:8px;right:8px;background:#fff;color:var(--ink);border:1px solid var(--ink);font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;z-index:1}
+.meta{padding:10px 2px 0;font-size:14px;font-weight:700;line-height:1.5}
+.meta small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:0 0 40px}
+.layer{position:fixed;inset:0;z-index:50;background:rgba(20,20,20,.7);overflow-y:auto;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+.layer.open{opacity:1;visibility:visible}
+.sheet{max-width:1080px;margin:48px auto;background:#fff;min-height:calc(100vh - 96px)}
+.close{position:fixed;top:14px;right:20px;z-index:60;background:none;border:0;color:#fff;font-size:28px;cursor:pointer;line-height:1}
+.hd{background:var(--ink);color:#fff;padding:56px 64px 48px}
+.hd .k{font-size:12px;letter-spacing:.22em;color:#9a9a9a}
+.hd h1{font-size:clamp(26px,3.4vw,42px);line-height:1.25;margin-top:10px}
+.hd p{color:#cfcfcf;margin-top:16px;max-width:760px}
+.hd .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hd .tags span{font-size:12px;border:1px solid #5c5c5c;padding:2px 10px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-block;padding:10px 20px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid #fff}
+.btn.solid{background:#fff;color:var(--ink)}
+.bd{padding:0 0 64px}
+.bd .full{width:100%;aspect-ratio:16/9;object-fit:contain;background:#fafafa;border-bottom:1px solid var(--line)}
+.bd .full.cover{object-fit:cover}
+.bd .txt{padding:44px 64px}
+.bd h2{font-size:22px;margin-bottom:12px}
+.bd .txt p{color:#3d3d3d;max-width:820px}
+.bd .txt p+p{margin-top:12px}
+.bd ul{margin:10px 0 0 20px;color:#3d3d3d;max-width:820px}
+.bd li{margin:6px 0}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.pair img,.quad img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fafafa}
+.pair.cover img,.quad.cover img{object-fit:cover}
+.quad{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line)}
+.quad.tall img{aspect-ratio:2/3}
+.cap{font-size:12px;color:var(--muted);padding:8px 64px 0}
+.video{aspect-ratio:16/9;background:#000}.video iframe{width:100%;height:100%;border:0}
+.award{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;background:#f4f4f4;padding:22px 64px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;max-width:820px}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{color:var(--muted);white-space:nowrap;width:120px}
+
+/* timeline */
+.tl{max-width:1440px;margin:0 auto;padding:24px 40px 80px}
+.tl-hd{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:18px;border-top:1px solid var(--ink);padding-top:28px}
+.tl-hd b{font-size:20px;letter-spacing:.08em}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12px;padding:4px 12px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.ruler{position:relative;overflow-x:auto}
+.track{position:relative;min-width:900px}
+.years{position:relative;height:26px;border-bottom:1px solid var(--ink)}
+.years span{position:absolute;bottom:4px;font-size:12px;color:var(--muted);transform:translateX(-50%)}
+.years i{position:absolute;bottom:0;width:1px;height:6px;background:var(--ink)}
+.grid-l{position:absolute;top:26px;bottom:0;width:1px;background:var(--line)}
+.lane{position:relative;border-bottom:1px solid var(--line)}
+.lane .ln{position:absolute;left:0;top:6px;font-size:11px;color:var(--muted);letter-spacing:.1em;background:#fff;padding-right:6px;z-index:1}
+.ev{position:absolute;height:22px;background:var(--ink);color:#fff;font-size:11px;line-height:22px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:opacity .2s,background .2s}
+.ev.pt{width:12px!important;height:12px;padding:0;border-radius:50%;margin:5px 0 0 -6px;overflow:visible;background:var(--ink)}
+.ev.out{opacity:.12}
+.ev.sel{background:#000;outline:2px solid var(--ink);outline-offset:2px}
+.ev.lite{background:#fff;color:var(--ink);border:1px solid var(--ink);line-height:20px}
+.now{position:absolute;top:20px;bottom:0;border-left:1px dashed var(--ink)}
+.now span{position:absolute;top:-2px;right:4px;font-size:10px;color:var(--ink);white-space:nowrap}
+.tl-info{margin-top:16px;min-height:72px;display:grid;grid-template-columns:160px 1fr;gap:16px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.tl-info .d{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-info b{font-size:16px}
+.tl-info p{font-size:14px;color:#3d3d3d;margin-top:4px}
+
+/* about */
+.about{max-width:1440px;margin:0 auto;padding:64px 40px 48px;display:grid;grid-template-columns:auto 1fr;gap:56px;align-items:center}
+.photos{position:relative;width:300px;height:340px}
+.photos img{position:absolute;object-fit:cover;border:1px solid var(--line)}
+.photos .p1{width:230px;height:280px;left:0;top:0;z-index:1}
+.photos .p2{width:150px;height:188px;right:0;bottom:0;z-index:2;border:6px solid #fff;box-shadow:0 0 0 1px var(--line);filter:grayscale(1);transition:filter .3s}
+.photos:hover .p2{filter:none}
+.about .k{font-size:12px;letter-spacing:.24em;color:var(--muted)}
+.about h1{font-size:44px;line-height:1.2;margin:8px 0 4px}
+.about h1 small{font-size:18px;font-weight:400;color:var(--muted);margin-left:12px;letter-spacing:.06em}
+.about .role{font-size:16px;font-weight:700}
+.about p{color:#3d3d3d;max-width:640px;margin-top:16px}
+.contact{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.contact a{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border:1px solid var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+.contact a.solid{background:var(--ink);color:#fff}
+/* filter bar */
+.fbar{max-width:1440px;margin:0 auto;padding:0 40px 20px;display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;border-top:1px solid var(--ink);padding-top:24px}
+.fbar h2{font-size:20px;letter-spacing:.08em;margin-right:8px}
+.search{flex:0 1 280px;display:flex;align-items:center;border:1px solid var(--ink);padding:0 10px}
+.search input{border:0;outline:0;font:inherit;font-size:14px;padding:8px 6px;width:100%;background:transparent;color:var(--ink)}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);padding:5px 10px;cursor:pointer;user-select:none}
+.checks input{accent-color:#252525;margin:0}
+.checks label:has(input:checked){border-color:var(--ink);background:#f4f4f4}
+.count{font-size:12px;color:var(--muted);margin-left:auto}
+.empty{grid-column:1/-1;padding:40px 0;color:var(--muted);text-align:center;display:none}
+@media(max-width:800px){.about{grid-template-columns:1fr;gap:32px;padding:40px 16px}.fbar{padding-left:16px;padding-right:16px}.count{margin-left:0}}
+/* timeline highlight */
+.ev.ds{background:#1f6feb;color:#fff;border-color:#1f6feb}
+.ev.pt.ds{background:#1f6feb}
+.legend{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-right:8px}
+.legend i{width:14px;height:10px;background:#1f6feb;display:inline-block}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);padding:0 16px 60px}header{padding:36px 16px 20px}.hd,.bd .txt{padding-left:24px;padding-right:24px}.cap,.award{padding-left:24px}.quad{grid-template-columns:1fr 1fr}.sheet{margin:0}}
+</style>
+</head>
+<body>
+<header><b>蔡宇風</b><span>PORTFOLIO</span></header>
+<section class="about">
+  <div class="photos"><img class="p1" src="assets/me_formal.jpg" alt="蔡宇風"><img class="p2" src="assets/me_casual.jpg" alt=""></div>
+  <div>
+    <div class="k">ABOUT</div>
+    <h1>蔡宇風<small>Yu-Fong Tsai</small></h1>
+    <div class="role">東吳大學 資料科學系碩士班 · 社會工作學系學士</div>
+    <p>從社工現場走到資料科學。做過精神醫療與兒少安置的第一線工作，也開發過全校使用的學生自治系統；現在用統計建模、圖神經網路、強化學習與大型語言模型，把對人與社會的關懷做成可以規模化的工具。</p>
+    <div class="contact"><a class="solid" href="mailto:yufn0525@gmail.com">✉ yufn0525@gmail.com</a><a href="https://www.linkedin.com/in/yu-fong-tsai-45b702411/" target="_blank">in LinkedIn</a></div>
+  </div>
+</section>
+<div class="fbar">
+  <h2>作品</h2>
+  <div class="search">⌕<input id="q" type="search" placeholder="搜尋作品、技術…"></div>
+  <div class="checks" id="checks"></div>
+  <span class="count" id="count"></span>
+</div>
+<main class="grid" id="grid"></main>
+<section class="tl" id="tl">
+  <div class="tl-hd"><b>學經歷</b><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="legend"><i></i>資料科學相關</span><div class="chips" id="chips"></div></div></div>
+  <div class="ruler"><div class="track" id="track"></div></div>
+  <div class="tl-info" id="tlInfo"><div class="d">—</div><div><b>點選時間軸上的項目</b><p>可以用上方分類篩選。</p></div></div>
+</section>
+<footer>© 2026 蔡宇風</footer>
+
+<div class="layer" id="layer"><button class="close" id="close" aria-label="關閉">✕</button><article class="sheet" id="sheet"></article></div>
+
+<script>
+const F='assets/fig/',S='assets/sq/',J='assets/js/',P=f=>'assets/pdf/'+encodeURIComponent(f);
+const img=(s,c='')=>`<img class="full ${c}" src="${s}" alt="" loading="lazy">`;
+const pair=(a,b,c='')=>`<div class="pair ${c}"><img src="${a}" alt="" loading="lazy"><img src="${b}" alt="" loading="lazy"></div>`;
+const txt=(h,b)=>`<div class="txt">${h?`<h2>${h}</h2>`:''}${b}</div>`;
+const head=(k,t,d,tags,btns)=>`<div class="hd"><div class="k">${k}</div><h1>${t}</h1><p>${d}</p><div class="tags">${tags.map(x=>`<span>${x}</span>`).join('')}</div><div class="btns">${btns}</div></div>`;
+const pdfBtn=f=>`<a class="btn solid" href="${P(f)}" target="_blank">閱讀完整報告（PDF）</a>`;
+
+const projects=[
+{thumb:S+'eye.jpg',tag:'獨立遊戲',star:1,demo:1,t:'聖泉之光',s:'同時行動回合制戰棋',html:
+ head('INDIE GAME · 2026','聖泉之光 Light of the Sacred Spring','雙方同時下指令、同時行動的回合制戰棋遊戲，搭配 HD-2D 畫面與 31 關劇情。可在網頁、iOS／Android、Mac／Windows 上遊玩。',
+  ['JavaScript','three.js','Node.js','WebSocket','PostgreSQL','強化學習','Capacitor','Electron'],
+  `<a class="btn solid" href="https://core-duel.onrender.com" target="_blank">線上試玩</a><a class="btn" href="${P('聖泉之光_遊戲企劃書.pdf')}" target="_blank">遊戲企劃書</a>`)+
+ `<div class="bd"><div class="video"><iframe src="https://www.youtube.com/embed/lCz_mg2Upr4?si=0sVxoWjP1qHZEOz4" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`+
+ txt('遊戲機制：同步回合制','<p>雙方每回合同時規劃移動與攻擊，鎖定後依時間點一起結算，沒有先手後手。每回合有 4 點步數加 1 次攻擊；攻擊只看出手那一刻對手站在哪裡，受傷會中斷後面的行動。玩家要預判對手的位置，而不是等對方動完再反應。</p><p>5 個種族 × 7 種技能共 35 種組合，搭配 7 張對戰地圖、6 種遊戲模式與 6 場頭目挑戰。第一章「天眼」31 關劇情中，部分關卡的劇情和機制連動，例如第 8 關信徒說的話會提示落雷位置。</p>')+
+ img(S+'play.jpg','cover')+
+ txt('以 AI 對戰做數值平衡','<p>35 種組合無法靠人工試玩涵蓋，因此讓 AI 大量互相對戰：每批上千場、雙方輪流當藍方與綠方，輸出「種族 × 技能」勝率表，以及平均回合、輸出、承傷、拆塔、擊倒等指標。勝率偏離時先看對局紀錄，判斷是 AI 沒學會這個角色的打法，還是角色本身太強或太弱；前者調整訓練公式，後者調整數值，再重新訓練與驗證。</p>')+
+ pair(S+'ai.jpg',S+'eye.jpg','cover')+
+ txt('電腦對手：策略網路 × 深度搜尋','<p>每個種族與技能組合各自訓練一個策略網路，共 35 個。較高難度使用搜尋 AI：從策略網路排名前 6 加隨機 6 個候選計畫，用對手的策略網路抽出 8 個可能的計畫，每組「我方 × 對手」都用正式結算程式模擬約 96 次，再由價值網路替推演後的局面打分（−1～+1）；前 3 名再往後多推演 2 回合重新排名。</p><p>推演時開啟「模擬模式」，不畫圖、不播動畫，直接跑正式的結算程式，推演結果與實際結算完全一致。頭目「天眼」每回合公開宣告技能，搜尋時只保留與宣告相符的計畫，並把對天眼的傷害納入評分。</p>')+
+ pair(S+'ed_map.jpg',S+'ed_script.jpg','cover')+
+ txt('關卡編輯器 × 語言模型生成故事','<p>關卡編輯器有 23 種觸發、20 種檢查、54 種動作積木，正式的 31 關故事也是用同一套格式製作。內建 AI 編寫工具直接串接語言模型 API，只要用文字描述，就能自動生成地圖、角色與劇情事件，並直接套用到關卡中。</p><p>提示詞由規格自動產生，包含角色設定、輸出格式、地圖對照表、遊戲規則與 97 種積木的參數，約 19,000 字；新增積木會自動加入。套用前自動把關：修正 JSON、補上預設參數、移除超出地圖的物件，並提醒「永遠不會登場的角色」「沒有結束條件的關卡」等問題，錯誤會自動回傳給模型修正。</p>')+
+ img(S+'ed_text.jpg','cover')+
+ txt('HD-2D 美術與跨平台','<p>3D 場景搭配 2.5D 紙人偶角色，4 個時段 × 4 個季節 × 9 種天氣，配樂 11 首全部原創。支援線上雙人對戰、Google 登入與雲端存檔，並以 Capacitor 與 Electron 發布到手機與電腦。</p>')+
+ pair(S+'lake.jpg',S+'snow.jpg','cover')+
+ `<div class="quad tall cover" style="margin-top:2px"><img src="${S}poster-ch6-10.jpg"><img src="${S}poster-ch11-15.jpg"><img src="${S}poster-ch21-25.jpg"><img src="${S}poster-ch31-35.jpg"></div><div class="cap">第一章各段關卡海報</div></div>`},
+
+{thumb:J+'poster_crop.jpg',tag:'最佳海報獎',star:1,demo:1,t:'子女長大以後，家由誰來帶動？',s:'交叉延宕模型 × 圖神經網路',html:
+ head('DATA STORYTELLING · 2026','子女長大以後，家由誰來帶動？','用臺灣家庭動態調查（PSFD）2018–2024 年親子配對資料，看子女從 21 歲到 36 歲，家裡「誰在帶動誰」怎麼改變；再把每個家看成一張關係圖，找出四種家庭，並做成互動網站、問卷與 AR 海報。',
+  ['CLPM','FIML','GATv2 + GRU','GMM','three.js','MindAR'],
+  `<a class="btn solid" href="https://jiashudata.netlify.app" target="_blank">互動網站</a><a class="btn" href="${P('孩子長大以後家由誰來帶動_海報與書面報告.pdf')}" target="_blank">海報與書面報告</a>`)+
+ `<div class="bd"><div class="award">🏆 中研院「資料科學漫步」最佳海報獎<span style="font-weight:400;color:var(--muted);font-size:13px">2026 Data Science Storytelling Challenge · 團隊 7 a.m.（蔡宇風、林珮涵）</span></div>`+
+ pair(J+'poster.png',J+'path.png')+
+ txt('研究問題','<p>我們把調查年份換成「子女的年齡」，用交叉延宕模型追蹤父母婚姻品質、父母與子女的身心、親子親密感和親子接觸六個面向，觀察家庭系統隨子女長大如何改變。</p>')+
+ txt('三個主要發現','<ul><li><b>親近感的主導權換手</b>：二十幾歲時，爸媽覺得跟你親，你之後也會跟著覺得親；過了三十歲反過來。</li><li><b>接觸的受益者換人</b>：二十幾歲多見面、多打電話，之後爸媽更覺得親；過了三十歲，同樣的陪伴換成子女自己更覺得親。</li><li><b>子女身心往外的路徑</b>：只有在緊密互動的家，孩子身心好，之後父母婚姻品質更好、孩子也更覺得跟爸媽親。</li></ul>')+
+ pair(J+'lead.png',J+'contact.png')+
+ txt('四種家','<p>以異質圖神經網路把每個家看成一張關係圖，模擬「某個人變好，其他家人會怎樣」，再以高斯混合模型分出四種家庭。子女越年長，緊密互動的家越少，身心共振的家越多。</p><table><tr><td>緊密互動型</td><td>285 戶 · 子女平均 24.3 歲 · 接觸最多，親近感雙向帶動最強</td></tr><tr><td>心近身遠型</td><td>170 戶 · 25.8 歲 · 最親但少見面，帶動最弱</td></tr><tr><td>各自安好型</td><td>195 戶 · 26.9 歲 · 身心佳、不黏；子女好，父母更覺親近</td></tr><tr><td>身心共振型</td><td>173 戶 · 27.9 歲 · 身心差、疏遠；子女身心牽動父母最強</td></tr></table>')+
+ `<div class="quad"><img src="${J}t1.png"><img src="${J}t2.png"><img src="${J}t3.png"><img src="${J}t4.png"></div>`+
+ img(J+'age.png')+
+ txt('方法','<p>PSFD 資料 → 兩階段多組驗證性因素分析降維成六個構念 → 以子女年齡重排的交叉延宕模型（自行實作 FIML、以戶為群集標準誤）→ 異質圖神經網路（GATv2＋GRU，10 個種子集成）→ 反事實影響力 → 高斯混合模型分群 → 各類型分別估計交叉延宕模型。</p>')+
+ img(J+'method.png')+
+ txt('互動成果「家書 Jiashu」','<p>家庭類型測驗約 20 題，算出最接近的家庭類型並畫出自己家的家系圖；家系圖轉譯可用一段話描述家庭，由 AI 轉成家系圖；AR 海報讓手機對準海報時，公寓模型從海報上長出來並播放 108 秒研究動畫。</p>')+
+ img(J+'app.png','cover')+
+ txt('2.5D 立體海報模型','<p>配合海報的視覺，把四種家庭做成一棟四層樓的 2.5D 公寓模型：每一層住著一種家庭的毛球貓咪，可以在網頁上 360° 檢視，也能透過 AR 從實體海報上長出來。以資料故事搭配完整的視覺呈現，在參賽隊伍中脫穎而出。</p>')+
+ img(J+'model25d.png')+
+ txt('','<p style="font-size:13px;color:var(--muted)">研究限制：結果為關聯，不代表因果；插圖與動畫為示意，非個別家庭資料；分群樣本只含當波有配偶或同居伴侶的家庭。</p>')+'</div>'},
+
+{k:'ta',t:'從設計到全端：Vibe Coding 教材',s:'助教自編課程 · Google 生態',pdf:'從設計到全端：以人為本的產品提案.pdf',kind:'TEACHING · COURSE DESIGN',demo:'https://touchfishbeforedeadline.ai.studio/',
+ d:'擔任助教時從零編寫的教材，並向教授提案 Vibe Coding 課程：教學生使用 Google 生態，從前端設計一路做到全端應用，並把串接語言模型當作程式設計的一部分。',
+ tags:['Google Stitch','AI Studio','Gemini API','Firebase','Cloud Run'],
+ sec:[['課程路線','以一個完整專案貫穿：用 Google Stitch 設計畫面 → 在 AI Studio 由 Gemini 協助寫程式 → 用 Firebase 做 Google 登入與資料庫 → 發布到 Cloud Run 給真正的使用者使用。前半段是一般的前端設計，後半段延伸成全端應用。'],
+      ['示範作品：摸魚到 Deadline 前','市面上已有許多 AI 行事曆，這個專案只處理「每週固定的例行公事」，例如早睡、上課、運動。四個功能頁：今日焦點、七日循環排程、魚管家、覆盤設定。'],
+      ['把語言模型寫進程式','「魚管家」是串接 Gemini 的排程對話：輸入「週三早上的課改到下午兩點，晚上加個慢跑」，七日排程就會自動更新。課程同時帶到實務限制，例如登入驗證、字數上限與每日免費額度。'],
+      ['以服務對象為中心：產品的三個面向','這是我自己從開發經驗中反思整理出來的框架，也是課程最想留給學生的部分。AI 讓「做出來」變得容易，真正的差別在於為誰而做。<br><br><b>操作</b>：簡單嗎？直覺嗎？<br><b>功能</b>：它做什麼？滿足什麼需求？<br><b>客製</b>：為主角特別設計了什麼？<br><br>同一個排程，給長者時是字大、資訊少、一次只做一件事；給學生時則是資訊多、好調整、可以用聊天直接修改。'] ]},
+{thumb:F+'pe_fig1_codonor_network.jpg',tag:'進行中',t:'碩士論文：政經網絡與立法者',s:'多重關係網絡 × GNN',html:
+ head('MASTER THESIS · IN PROGRESS','碩士論文：政經網絡對立法者財經政策立場的影響','正在撰寫的碩士論文，題目為《政經網絡對立法者財經政策立場的影響：第七屆立法院多重關係網絡的圖神經網路分析》。論文仍在進行中，以下為目前的研究設計與初步探索。',
+  ['GNN','LightGCN','Link Prediction','Shapley','LLM'],'')+
+ `<div class="bd">`+img(F+'pe_fig1_codonor_network.jpg')+
+ txt('研究問題','<p>政治獻金、企業集團與董監事關係，是否會影響立委在遺產稅、營利事業所得稅、公司稅等財經法案上的立場？研究把第七屆立委放進多重關係網絡中：政經（候選人—企業—集團—董監事，約 1.1 萬個節點）、政黨、地緣、財經委員會、共同連署與發言文本。</p>')+
+ txt('方法','<p>先以 LightGCN 預訓練政經大圖，得到每位立委「在政經網絡中的位置」；再以連結預測 GNN 比較各網絡對捐款、連署、同黨、文本等關係的預測力，並用 Shapley AUC 拆解每個網絡的貢獻、以置換檢定判斷顯著性。發言立場與論述框架則嘗試以大型語言模型編碼。</p>')+
+ pair(F+'pe_fig2_firm_strategy.jpg',F+'pe_fig38_overall.jpg')+
+ txt('初步觀察','<p>目前的探索顯示，政經網絡較能反映立委的「位置」（如同黨關係、財政委員會分配），而地緣最能預測捐款連結、政黨最能預測共同連署。立場內容的分析仍在進行中。</p>')+'</div>'},
+{k:'garmin',t:'Garmin 穿戴資料分析',s:'跨日動態系統',pdf:'Garmin 穿戴資料分析報告-蔡宇風、吳歷其.pdf',kind:'DATA ANALYSIS · 合著：吳歷其',
+ d:'負荷、恢復、壓力與睡眠如何在連續日間彼此牽動？以 Garmin 穿戴裝置匯出之多源資料，分析 16 位受試者、823 個 person-day。',
+ tags:['CLPM','Distributed Lag','EWMA','Cluster Bootstrap'],
+ sec:[['資料與清理','資料涵蓋 2026 年春季約 64 天。經重複事件去重、量測偽影剔除、完整個案分析、每人至少 30 個有效日與個人內標準化後，保留 16 位受試者、823 個 person-day（每人中位 56 日）。晨間靜息心率（RHR）作為恢復指標，數值越高代表恢復越差。'],
+      ['交叉滯後模型','主要模型為交叉滯後追蹤模型（CLPM），檢視昨日的負荷、心率、壓力與睡眠如何預測今日。結果顯示恢復狀態具最強的跨日慣性，並為隔日壓力的上游；負荷為系統的外生輸入，對隔晨恢復的影響主要集中於 1 至 2 天內。'],
+      ['延伸分析與限制','以 5 期 CLPM、分布滯後與 EWMA 累積負荷模型檢查滯後結構，並以「人」為單位的集群拔靴法做中介分析。報告也列出限制：N＝16 下檢定力有限、夜間充電與 RHR 共享輸入造成的循環性，以及單季資料的外推限制。']]},
+{k:'grid',t:'WOA-PPO 智慧電網能源調度',s:'強化學習 × 群體智慧',pdf:'WOA-PPO智慧電網能源調度優化.pdf',kind:'REINFORCEMENT LEARNING',
+ d:'以 Kaggle「IoT-Enabled Smart Grid Dataset」為平台，將即時能源調度建模為馬可夫決策過程，並以鯨魚優化演算法（WOA）協同優化 PPO 超參數。',
+ tags:['PPO','WOA','MDP','IoT','Reward Design'],
+ sec:[['物理缺陷修正','原始合成資料存在黑夜發電、電壓電流功率不對應等矛盾。先進行系統性的物理重構，建立符合直觀的模擬環境，讓後續訓練建立在可信的資料基礎上。'],
+      ['防作弊獎勵函數','透過邊際節費、負載剛性截斷、電池折舊感知與電網穩定性懲罰四項設計，阻斷智能體違反物理規則騙取獎勵的學習漏洞。WOA 同時搜尋學習率、n_steps、批次大小與網路結構四維超參數。'],
+      ['結果','在 73 天測試集中，傳統規則式 RBC 雖電費最低（$166.55），但有 406 次 SOC 越界，綜合獎勵最差（−3909）。WOA-PPO 綜合評分 −3498.86，優於 Improved PPO（−3576）與 Baseline（−3594），且全程零違規。單一電費指標無法評估調度策略的好壞。']]},
+{k:'stock',t:'台灣股市趨勢預測模型',s:'時頻協同注意力網絡',pdf:'台灣股市趨勢預測模型_v4.pdf',kind:'DEEP LEARNING · FINANCE',
+ d:'以 TEJ 除權息調整後的台股日線資料（2023/05–2026/05），建構結合改良混沌鯨魚演算法、多頭注意力、殘差連接與時頻協同分析的趨勢預測與選股回測系統。',
+ tags:['TPWOA','Multi-Head Attention','STFT','iTransformer','回測'],
+ sec:[['資料工程','透過高度平衡的追蹤資料集設計、低通濾波多尺度特徵、ECDF 無母數百分位標籤化，以及嚴格的時序外推切分，杜絕前瞻偏差。'],
+      ['M0–M4 消融實驗','M0 無注意力與殘差；M1 加入 MHA；M2 加入殘差；M3 為完整 MHA＋RC；M4 再整合 STFT、多尺度時序卷積與 iTransformer。三分類樣本外準確率天花板約 58%（隨機 33.3%），並發現台股短期存在強烈線性動量。'],
+      ['真實交易回測','在含真實摩擦成本與市場體制轉換的盲測情境中，M4 以動態多空策略取得 +14.89% 超額報酬與 5.64 夏普比率；模型輸出機率具良好校準性，可作為信心門檻選股的依據。']]},
+{k:'air',t:'空氣品質跨域預警',s:'多任務學習系統性比較',pdf:'多任務學習下的空氣品質跨域預警.pdf',kind:'MULTI-TASK LEARNING · 合著',
+ d:'整合北京、印度、台灣、首爾四個逐小時資料集，建立逾 670 萬筆的跨域空氣品質語料庫，比較 LSTM、Transformer、MoE 與 S4 四種序列架構。',
+ tags:['LSTM','Transformer','MoE','S4','Domain Shift'],
+ sec:[['多任務設計','同時處理污染物回歸、二元超標分類與六等級 AQI 分類三項任務，並刻意保留原始物理量綱，以對應絕對濃度的預警標籤。'],
+      ['域內表現','LSTM 長於分類、Transformer 長於回歸，二元超標辨識的 ROC AUC 普遍高於 0.98。'],
+      ['跨域泛化邊界','以菲律賓（逐小時）與東京（逐日）兩個獨立資料集評估：時間粒度相符時，模型具可靠的跨地理遷移能力；粒度落差 24 倍時效能顯著下滑，但仍優於隨機。結論是純污染物驅動模型「跨地理可行、跨時間粒度受限」。']]},
+{k:'elder',t:'遠距長者健康監測與跌倒偵測',s:'AI 物聯網資料分析',pdf:'遠距長者健康監測與跌倒偵測.pdf',kind:'DATA AUDIT',
+ d:'依 Islam 等人（2026，Data in Brief）的方法重現「感測 → 前處理 → 特徵工程 → 多模型比較」流程，並以資料證據檢驗論文回報 0.985–0.999 準確率的成因。',
+ tags:['SVM','Random Forest','Gradient Boosting','資料洩漏'],
+ sec:[['完整重現','實作 EDA、前處理、特徵工程與 SVM、Random Forest、Gradient Boosting、Logistic Regression 四種分類模型。'],
+      ['揭露資料問題','612 筆資料中僅 36 筆唯一（逐字複製 17 次），論文宣稱的「17 位受試者」在 CSV 中不存在差異；各健康狀態的生理區間完全不重疊，標籤其實是確定性閾值規則。'],
+      ['誠實評估','以「含洩漏」對照「誠實評估」兩種設定，說明高準確率不可外推為臨床能力。此資料適合作為演算法基準與教學原型，臨床部署需以真實、含雜訊、類別不平衡的資料並依受試者分組切分重新驗證。']]},
+{k:'bike',t:'共享單車需求預測',s:'Chicago Divvy',pdf:'共享單車需求預測分析_Chicago_Divvy.pdf',kind:'DEMAND FORECASTING',
+ d:'以芝加哥 Divvy 共享單車系統資料結合天氣資料，從 EDA、站點分群、特徵工程到隨機森林預測，產出可執行的車輛調度建議。',
+ tags:['Random Forest','Clustering','EDA','營運決策'],
+ sec:[['需求節奏','借車量呈現明顯的早晚雙尖峰，17:00 為全日最高峰；平日明顯高於週末。起站集中於市中心與湖濱。'],
+      ['預見需求','以站點分群後計算各群淨需求，再以隨機森林預測未來一小時的淨需求。氣溫是最重要的驅動因子，其次為時段與星期。模型能找出系統的「資源池」（盈餘區）與「壓力點」（缺車區）。'],
+      ['營運建議','從「看到車滿才去載」改為預見需求：在 17:00 晚尖峰前，從盈餘區調派卡車載走過剩車輛，補充至預測缺車的群集，實現系統動態再平衡。']]},
+{k:'lade',t:'智慧物流：LaDe 配送分析',s:'最後一哩配送',pdf:'智慧物流_LaDe配送資料分析.pdf',kind:'SPATIO-TEMPORAL ANALYSIS',
+ d:'以 LaDe（首個產業級最後一哩配送資料集）分析需求的時間節奏、時空圖預測的空間聚類，以及預計到達時間（ETA）的配送效能瓶頸。',
+ tags:['Spatio-temporal Graph','ETA','EDA'],
+ sec:[['需求的時間節奏','訂單在 07:00 出現爆發性高峰，之後維持平穩並在晚間遞減。'],
+      ['空間聚類與模型侷限','將配送區域網格化，找出需求集中的「戰略核心區」；並發現統計基準模型（HA）無法捕捉時空依賴。'],
+      ['應用建議','於 06:30 預先在戰略核心區佈署人力；導入 Graph2Route 或 DeepRoute 等時空圖模型；針對深夜積壓訂單建立專屬優先級排序邏輯。']]},
+{k:'scusa',tag:'會務創新獎',star:1,t:'東吳大學學生自治網站',award:'🏆 全國大專校院學生會成果展 特色展現獎・會務創新獎',s:'網站建置與管理說明書',pdf:'東吳大學學生自治網頁內容管理說明書.pdf',kind:'WEB · SYSTEM DESIGN',
+ d:'整合學生會、議會、選委會、法庭等資訊的官方平台（scusatw.com），已上架至東吳大學統一入口與學校 APP。',
+ tags:['Web','Google Workspace 串接','系統設計','文件撰寫'],
+ sec:[['平台內容','包含本會簡介、財務報告、組織架構、法規彙編、我要反映、學權快報、學生公共參與提案與附議系統，以及學生登入、特約商店與議會會議資料等。'],
+      ['永續維護設計','考量每屆成員不一定具備網頁技術，將網頁內容與 Google 文件、試算表串接，自治成員只需編輯雲端文件即可更新網站，大幅降低維護門檻。'],
+      ['管理說明書','撰寫 63 頁內容管理說明書，逐頁說明各頁面的資料來源與編輯方式，作為屆次交接的依據。']]},
+{thumb:F+'qr_play.jpg',demo:1,t:'牆棋 AI：自我對弈訓練',s:'Gumbel AlphaZero',html:
+ head('REINFORCEMENT LEARNING · 2026','牆棋 AI：從零自我對弈','從隨機網路開始，只靠自己跟自己下棋，訓練出會下 9×9 牆棋（Quoridor 類策略遊戲）的 AI，並可在瀏覽器中對戰、看提示與賽後覆盤。',
+  ['PyTorch','Gumbel MCTS','ResNet','Self-play','NumPy','HTML/JS'],
+  `<a class="btn solid" href="assets/qr/play.html" target="_blank">跟 AI 對戰</a>`)+
+ `<div class="bd">`+
+ txt('動機','<p>在手機上玩排位制牆棋時，想知道「好的牆」長什麼樣子。市面上沒有針對這套規則的 AI，所以自己訓練一個，當作陪練與覆盤工具。規則很簡單：9×9 棋盤，雙方各有 10 面牆，先走到對面底線的人獲勝；難的是牆，一面牆能讓對手多繞好幾步，也可能反過來被利用。</p>')+
+ txt('方法','<p>以 PyTorch 實作殘差網路（策略頭＋價值頭）與 Gumbel MCTS，批次並行 128 局自我對弈。前期混合「路線長度」「路線脆弱度」等啟發式加速學習，1,200 局後完全關閉，讓網路自己判斷。每 20 局保留 1 局作驗證集監控過擬合，每 50 局輸出回放。</p>')+
+ img(F+'qr_2.jpg')+
+ txt('每一步改動都有數據依據','<p>每 200 局停下來檢視架構，共 20 次並留下完整紀錄：400 局時發現價值頭過擬合（驗證差距 +0.344），加入搜尋值混合後降到 +0.061；1,800 局擴充為 10 塊殘差塊（恆等初始化）；2,800 局策略改進飽和，把模擬次數從 64 提高到 96。最後規則更正為底線起點時，選擇用 3,000 局的模型微調，而不是從頭訓練。</p>')+
+ pair(F+'qr_1.jpg',F+'qr_0.jpg')+
+ txt('成果','<p>最終模型對第 1,000 局的自己勝率 92%（約 +424 Elo），對第 2,600 局 76%（約 +200 Elo），對規則型機器人 40 勝 0 敗；驗證集勝負準確率由 72.0% 提升到 87.4%。成品是可以直接在瀏覽器裡跟最佳模型對戰的網頁：把訓練好的網路匯出成 ONNX，規則引擎與 Gumbel 搜尋改寫成 JavaScript，不需要伺服器；可選先後手與 AI 思考量，並提供提示、悔棋與賽後覆盤。</p>')+'</div>'},
+{thumb:F+'dlg_7.jpg',t:'雙角色 AI 自動對話系統',s:'Flask × Gemini API',html:
+ head('LLM APPLICATION · 2025','雙角色 AI 自動對話系統','設定兩個角色與一個話題，讓兩個 AI 角色自動展開多輪對話。以 Flask 與 Google Gemini API 開發，部署在 Render，支援桌面與手機。',
+  ['Flask','Flask-SocketIO','Gemini API','Prompt Design','Render'],'')+
+ `<div class="bd"><div class="video"><iframe src="https://www.youtube.com/embed/IEp-uVo0Cfk" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`+
+ txt('功能','<p>使用者可以自訂兩個角色的名稱與描述、設定對話話題，並調整每次回應的字數上限與對話輪次；對話透過 Socket.IO 即時串流到畫面上。另外提供多種像素風角色形象可選、深淺色主題，以及存在瀏覽器 localStorage 的歷史紀錄。</p>')+
+ img(F+'dlg_7.jpg')+
+ pair(F+'dlg_2.jpg',F+'dlg_3.jpg')+
+ txt('困境：對話容易陷入僵局','<p>測試時發現，兩個角色常常陷入空談：看似你來我往，卻誰也不敢真的推進劇情，最後鬼打牆。我用三層提示詞設計解決：</p><ul><li><b>大綱生成</b>：對話開始前，先依角色與話題生成 200 字內的故事大綱，包含立場差異、衝突點與預期結論，讓每一輪都有推進方向。</li><li><b>旁白</b>：另一個模型扮演小說旁白，以 5–30 字描述場景、動作與情緒，用非語言資訊推動對話。</li><li><b>角色扮演</b>：每個角色依設定、大綱、對話紀錄與目前階段回應，並明確要求不重複上一輪內容。</li></ul><p>模型也從 Flash 改為具思考能力的版本，讓每次回應前先推理，提升對話品質。</p>')+
+ img(F+'dlg_5.jpg')+
+ txt('應用示例：社會工作會談模擬','<p>把社工背景帶進來：設定一位精神醫療社工與案家父親進行家庭評估會談，模擬真實的會談情境，作為練習與教學素材。</p>')+
+ img(F+'dlg_6.jpg')+'</div>'}
+];
+
+const n={ta:9,garmin:6,grid:6,stock:5,air:5,elder:4,bike:5,lade:4,scusa:5};
+projects.forEach(p=>{
+  if(p.html)return;
+  const ims=[...Array(n[p.k])].map((_,i)=>F+p.k+'_'+i+'.jpg');p.thumb=ims[0];
+  let h=(p.award?'':'')+head(p.kind,p.t,p.d,p.tags,(p.demo?`<a class="btn solid" href="${p.demo}" target="_blank">線上 Demo</a>`:'')+pdfBtn(p.pdf).replace('btn solid',p.demo?'btn':'btn solid').replace('閱讀完整報告（PDF）',p.demo?'教材簡報（PDF）':'閱讀完整報告（PDF）'))+'<div class="bd">'+(p.award?`<div class="award">${p.award}</div>`:'')+img(ims[0]);
+  let r=1;
+  p.sec.forEach((s,i)=>{
+    h+=txt(s[0],'<p>'+s[1]+'</p>');
+    const left=ims.length-r;
+    if(left>=2&&i<p.sec.length-1){h+=pair(ims[r],ims[r+1]);r+=2}
+    else if(left>=1){h+=img(ims[r]);r++}
+  });
+  while(r<ims.length){h+=ims.length-r>=2?pair(ims[r],ims[r+1]):img(ims[r]);r+=2}
+  p.html=h+'</div>';
+});
+
+const g=document.getElementById('grid'),layer=document.getElementById('layer'),sheet=document.getElementById('sheet');
+projects.forEach((p,i)=>{
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<div class="th"><img src="${p.thumb}" alt="">${p.tag||p.star?`<span class="tag">${p.star?'★':''}${p.tag?`<span>${p.tag}</span>`:''}</span>`:''}${p.demo?'<span class="demo">DEMO</span>':''}<div class="ov"><b>${p.t}</b><span>${p.s}</span></div></div><div class="meta">${p.t}<small>${p.s}</small></div>`;
+  c.onclick=()=>openP(i);g.appendChild(c);p.el=c;
+});
+const CATS={'聖泉之光':['機器學習','生成式 AI','應用開發'],'子女長大以後，家由誰來帶動？':['統計分析','機器學習','生成式 AI','應用開發'],
+ '從設計到全端：Vibe Coding 教材':['生成式 AI','應用開發','教學'],'碩士論文：政經網絡與立法者':['統計分析','機器學習','生成式 AI'],
+ 'Garmin 穿戴資料分析':['統計分析'],'WOA-PPO 智慧電網能源調度':['機器學習'],'台灣股市趨勢預測模型':['機器學習'],'空氣品質跨域預警':['機器學習'],
+ '遠距長者健康監測與跌倒偵測':['統計分析','機器學習'],'共享單車需求預測':['統計分析','機器學習'],'智慧物流：LaDe 配送分析':['統計分析'],
+ '東吳大學學生自治網站':['應用開發'],'牆棋 AI：自我對弈訓練':['機器學習','應用開發'],'雙角色 AI 自動對話系統':['生成式 AI','應用開發']};
+projects.forEach(p=>{p.cats=[...(CATS[p.t]||[])];if(p.demo)p.cats.push('有 Demo');if(p.tag==='進行中')p.cats.push('進行中');if(['最佳海報獎','會務創新獎'].includes(p.tag))p.cats.push('獲獎');
+  p.text=(p.t+' '+p.s+' '+p.cats.join(' ')+' '+(p.tags||[]).join(' ')+' '+(p.d||'')+' '+p.html.replace(/<[^>]+>/g,' ')).toLowerCase();});
+const FL=['有 Demo','進行中','獲獎','統計分析','機器學習','生成式 AI','應用開發','教學'];
+const ck=document.getElementById('checks'),qi=document.getElementById('q'),cnt=document.getElementById('count');
+ck.innerHTML=FL.map(f=>`<label><input type="checkbox" value="${f}">${f}</label>`).join('');
+const empty=document.createElement('div');empty.className='empty';empty.textContent='沒有符合條件的作品';g.appendChild(empty);
+function applyF(){const on=[...ck.querySelectorAll('input:checked')].map(x=>x.value),q=qi.value.trim().toLowerCase();let n=0;
+  projects.forEach(p=>{const ok=on.every(f=>p.cats.includes(f))&&(!q||q.split(/\s+/).every(w=>p.text.includes(w)));p.el.style.display=ok?'':'none';if(ok)n++;});
+  cnt.textContent=`${n} / ${projects.length} 件作品`;empty.style.display=n?'none':'block';}
+ck.onchange=applyF;qi.oninput=applyF;applyF();
+function openP(i){sheet.innerHTML=projects[i].html;layer.scrollTop=0;layer.classList.add('open');document.body.classList.add('lock')}
+function closeP(){layer.classList.remove('open');document.body.classList.remove('lock');setTimeout(()=>{if(!layer.classList.contains('open'))sheet.innerHTML=''},300)}
+document.getElementById('close').onclick=closeP;
+layer.onclick=e=>{if(e.target===layer)closeP()};
+addEventListener('keydown',e=>{if(e.key==='Escape')closeP()});
+
+/* ---------- timeline ---------- */
+(function(){
+const NOW=[2026,12],START=[2021,7],END=[2027,3];
+const L={edu:'學歷',work:'工作與實習',org:'學生自治',award:'獎項與活動'};
+const E=[
+ ['edu','東吳大學 社會工作學系 學士','2021.09','2025.06','主修社工；跨校至輔仁大學修讀臨床心理學系課程，大四至實踐大學修讀類神經網路與人工智慧。'],
+ ['edu','東吳大學 資料科學系 碩士班','2025.09',null,'碩士論文：政經網絡對立法者財經政策立場的影響——第七屆立法院多重關係網絡的圖神經網路分析。'],
+ ['work','台北市康復之友協會 興隆會所實習','2021.10','2022.06','陪伴慢性精神疾患的學友。'],
+ ['work','興隆會所實習（第二段）','2023.09','2024.06','延續會所模式的精神復健實務。'],
+ ['work','聖道兒少福利基金會 兼職生活輔導員','2023.12','2025.06','陪伴有創傷經驗的孩子：觀察狀態、給出清楚界線與回饋。'],
+ ['work','新北市八里療養院 精神科社會工作科實習社工','2024.07','2025.09','接觸精神醫療的臨床現場。'],
+ ['work','聖道兒少福利基金會 正職生活輔導員','2025.07','2025.12','轉為正職，持續兒少安置照顧工作。'],
+ ['work','BertC.me 約聘 Data Strategist','2026.02',null,'遠端工作：Git 版本管理、串接 Google Cloud API、自製 Slack 機器人操作人資系統，並以 Linear 拆解目標與團隊協作。'],
+ ['work','智慧健康服務設計、服務設計與創新 教學助理','2026.09',null,'從零編寫 Vibe Coding 教材，帶學生從 Google Stitch 設計到 AI Studio、Firebase、Cloud Run 全端上線。'],
+ ['org','社工系學會 成員','2021.09','2022.06','參與系學會活動籌辦。'],
+ ['org','社工系雁飛營 美宣部長','2022.09','2023.06','負責營隊美術與宣傳。'],
+ ['org','學生會 宣傳部副部長','2024.03','2024.06','負責學生會對外宣傳與視覺。'],
+ ['org','東吳大學 學生議員','2023.09','2024.02','參與學生議會審議。'],
+ ['org','東吳大學 學生會副會長','2024.09','2025.06','從零開發學生自治官方系統 scusatw.com，上架至東吳大學統一入口與官方 APP。'],
+ ['award','臺灣同志遊行 旗手組志工','2023.10','2023.10','擔任遊行旗手組志工。'],
+ ['award','全國大專校院學生會成果展 特色展現獎・會務創新獎','2025.05','2025.05','以學生自治官方系統 scusatw.com 獲獎。'],
+ ['award','中研院資料科學漫步 最佳海報獎','2026.11','2026.11','〈子女長大以後，家由誰來帶動？〉Data Science Storytelling Challenge。'],
+];
+const m=s=>{const [y,mo]=s.split('.').map(Number);return y*12+mo-1;};
+const t0=START[0]*12+START[1]-1,t1=END[0]*12+END[1]-1,nowM=NOW[0]*12+NOW[1]-1;
+const X=v=>((v-t0)/(t1-t0)*100)+'%';
+const track=document.getElementById('track'),info=document.getElementById('tlInfo');
+let filt='all',sel=null;
+const yrs=document.createElement('div');yrs.className='years';track.appendChild(yrs);
+for(let y=START[0]+1;y<=END[0];y++){const v=y*12;yrs.insertAdjacentHTML('beforeend',`<span style="left:${X(v)}">${y}</span><i style="left:${X(v)}"></i>`);track.insertAdjacentHTML('beforeend',`<div class="grid-l" style="left:${X(v)}"></div>`);}
+const DS=["東吳大學 資料科學系 碩士班", "BertC.me 約聘 Data Strategist", "智慧健康服務設計、服務設計與創新 教學助理", "中研院資料科學漫步 最佳海報獎"];
+const nodes=[];
+Object.keys(L).forEach(cat=>{
+  const lane=document.createElement('div');lane.className='lane';lane.innerHTML=`<span class="ln">${L[cat]}</span>`;
+  const rows=[];
+  E.filter(e=>e[0]===cat).sort((x,y)=>m(x[2])-m(y[2])).forEach(e=>{
+    const a=m(e[2]),b=e[3]?m(e[3])+1:nowM+1,pt=e[2]===e[3];
+    let r=0;while(rows[r]!==undefined&&rows[r]>a)r++;rows[r]=pt?a+6:b;
+    const d=document.createElement('div');d.className='ev'+(pt?' pt':'')+(cat==='org'||cat==='edu'?'':'');
+    if(cat==='org')d.classList.add('lite');
+    if(DS.includes(e[1])){d.classList.remove('lite');d.classList.add('ds');}
+    Object.assign(d.style,{left:X(a),width:pt?'':`calc(${X(b)} - ${X(a)} - 2px)`,top:(24+r*28)+'px'});
+    if(!pt)d.textContent=e[1];d.title=e[1];
+    d.onclick=()=>show(e,d);lane.appendChild(d);nodes.push([e,d]);
+  });
+  lane.style.height=(24+Math.max(1,rows.length)*28+6)+'px';track.appendChild(lane);
+});
+track.insertAdjacentHTML('beforeend',`<div class="now" style="left:${X(nowM+1)}"><span>現在</span></div>`);
+function show(e,d){sel=d;nodes.forEach(([,x])=>x.classList.toggle('sel',x===d));
+  const span=e[2]===e[3]?e[2]:`${e[2]} – ${e[3]||'至今'}`;
+  info.innerHTML=`<div class="d">${span}<br>${L[e[0]]}</div><div><b>${e[1]}</b><p>${e[4]}</p></div>`;}
+const chips=document.getElementById('chips');
+[['all','全部'],...Object.entries(L)].forEach(([k,v])=>{const b=document.createElement('button');b.className='chip'+(k==='all'?' on':'');b.textContent=v;
+  b.onclick=()=>{filt=k;chips.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));nodes.forEach(([e,x])=>x.classList.toggle('out',k!=='all'&&e[0]!==k));};chips.appendChild(b);});
+})();
+</script>
+</body>
+</html>

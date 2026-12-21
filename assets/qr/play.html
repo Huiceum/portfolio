@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>牆棋 AI 對戰</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b24; --line:#263041; --text:#e6edf3; --muted:#8b98a9;
+  --cell:#121a26; --cell-edge:#22324a;
+  --a:#3fd0ff; --a-soft:rgba(63,208,255,.16); --b:#ff4fb3; --b-soft:rgba(255,79,179,.16);
+  --wall:#7df9ff; --wall-new:#ffe066; --accent:#3fd0ff; --ok:#5be38a; --bad:#ff6b6b; --hint:#ffe066;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 14px}
+.top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,button{font:inherit;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.on{background:var(--accent);color:#04121a;border-color:var(--accent);font-weight:600}
+button.gold{border-color:var(--hint);color:var(--hint)}
+button.cheat{border-color:#c084fc;color:#c084fc}
+button.cheat.on{background:#c084fc;color:#1a0b2e;border-color:#c084fc}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.players{display:flex;gap:8px;margin-bottom:10px}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;border:1px solid transparent;flex:1}
+.pl.turn{border-color:var(--accent);background:#0f1520}
+.dot{width:12px;height:12px;border-radius:50%}
+.walls{margin-left:auto;display:flex;gap:2px}.walls i{width:5px;height:14px;border-radius:2px;background:var(--line)}
+.pl.a .walls i.on{background:var(--a)}.pl.b .walls i.on{background:var(--b)}
+svg{width:100%;height:auto;display:block;user-select:none}
+.pawn{transition:transform .3s cubic-bezier(.3,.7,.3,1)}
+.target{cursor:pointer}
+.tools{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.msg{margin-top:10px;min-height:44px;color:var(--muted)}.msg b{color:var(--text)}
+.moves{max-height:220px;overflow:auto;display:grid;grid-template-columns:36px 1fr 1fr;gap:2px 6px;font-variant-numeric:tabular-nums}
+.moves .n{color:var(--muted)}.moves .wl{font-weight:600}
+h3{margin:0 0 8px;font-size:14px;color:var(--muted);font-weight:600}
+.meter{height:10px;border-radius:5px;background:var(--b);overflow:hidden;margin:6px 0}
+.meter div{height:100%;background:var(--a);transition:width .4s}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 4px;font-size:12px}
+.banner{display:none;align-items:center;gap:10px;justify-content:space-between;background:#2a2410;border:1px solid var(--hint);color:var(--hint);border-radius:10px;padding:6px 10px;margin-bottom:10px}
+.rev{max-height:330px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.ri{display:grid;grid-template-columns:44px 1fr 70px;gap:6px;align-items:center;padding:5px 8px;border-radius:8px;cursor:pointer;border:1px solid transparent}
+.ri:hover{border-color:var(--line)} .ri.sel{border-color:var(--hint);background:#1d1a0c}
+.ri .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.ri .bar div{height:100%}
+.tag{font-size:12px;padding:0 6px;border-radius:6px}
+.tag.big{background:var(--bad);color:#200}.tag.mid{background:#ff9f43;color:#201000}.tag.ok{color:var(--ok)}
+.sec{margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>牆棋 AI 對戰</h1>
+  <p class="sub">對手是訓練完成的最佳模型（自我對弈 4,000 局），整個 AI 直接在你的瀏覽器裡運算。你的棋子永遠在上方、往下走（選先手時棋盤會上下翻轉）。點圓點移動棋子；選「橫牆」或「直牆」後把滑鼠移到溝槽上（綠色＝可放、紅色＝不行）再點一下。快捷鍵 <kbd>H</kbd> 橫牆、<kbd>V</kbd> 直牆、<kbd>Esc</kbd> 移動、<kbd>?</kbd> 提示。</p>
+  <div class="top">
+        <label>我要當 <select id="side"><option value="A">A 先手</option><option value="B">B 後手</option></select></label>
+    <label>AI 思考量 <select id="sims"><option value="32">32（快）</option><option value="96" selected>96</option><option value="200">200（強，較慢）</option></select></label>
+    <button id="newg">開新局</button>
+    <button id="undo">悔棋</button>
+    <button id="hint" class="gold">💡 提示</button>
+    <button id="review" class="gold">📋 覆盤</button>
+    <span id="cheatBar" style="display:none;gap:8px;align-items:center">
+      <span style="color:var(--muted)">｜作弊技能：</span>
+      <button id="cBreak" class="cheat">🔨 破壞牆壁 <span id="cBreakN"></span></button>
+      <button id="cExtra" class="cheat">👟 多走一格 <span id="cExtraN"></span></button>
+    </span>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="banner" id="banner"><span id="bannerTxt"></span><button id="exitRev">回到目前局面</button></div>
+      <div class="players">
+        <div class="pl a" id="plA"><span class="dot" style="background:var(--a)"></span><span id="nameA">A</span><span class="walls" id="wA"></span></div>
+        <div class="pl b" id="plB"><span class="dot" style="background:var(--b)"></span><span id="nameB">B</span><span class="walls" id="wB"></span></div>
+      </div>
+      <svg id="board" viewBox="0 0 520 540"></svg>
+      <div class="tools">
+        <button id="mMove" class="on">移動</button>
+        <button id="mH">━ 橫牆</button>
+        <button id="mV">┃ 直牆</button>
+      </div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="card">
+      <h3>AI 的判斷</h3>
+      <div id="aiTxt" style="color:var(--muted)">—</div>
+      <div class="meter"><div id="meterA" style="width:50%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>A 優勢</span><span>B 優勢</span></div>
+      <div class="sec" id="hintBox" style="display:none"><h3>💡 提示</h3><div id="hintTxt"></div></div>
+      <div class="sec" id="revBox" style="display:none"><h3>📋 賽後覆盤</h3><div id="revSum" style="color:var(--muted);margin-bottom:6px"></div><div class="rev" id="revList"></div></div>
+      <div class="sec"><h3>著手紀錄</h3><div class="moves" id="moves"></div></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script src="engine.js"></script>
+<script src="local.js"></script>
+<script>
+const CS=46,GAP=10,PAD=20,STEP=CS+GAP,TOP=30,NS="http://www.w3.org/2000/svg",H_OFF=81,V_OFF=145;
+const $=id=>document.getElementById(id);
+const cx=c=>PAD+c*STEP, cy=r=>TOP+r*STEP;
+// FL: flip the board vertically when the human plays A, so the human's pawn is always at the TOP.
+// All game data stays in absolute coordinates; dr/di convert absolute rows/wall-rows to display rows.
+let FL=false; const dr=r=>FL?8-r:r, di=i=>FL?7-i:i;
+let st=null, mode="move", busy=false, legal=new Set(), hint=null, rev=null, revSel=null;
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function wallRect(kind,i,j){const y=di(i);return kind==="h"?{x:cx(j),y:cy(y+1)-GAP+1,width:2*CS+GAP,height:GAP-2}:{x:cx(j+1)-GAP+1,y:cy(y),width:GAP-2,height:2*CS+GAP};}
+function decode(a){if(a<H_OFF)return {kind:"m",r:Math.floor(a/9),c:a%9};const k=a<V_OFF?a-H_OFF:a-V_OFF;return {kind:a<V_OFF?"h":"v",i:Math.floor(k/8),j:k%8};}
+const fmt=v=>(v>=0?"+":"")+v.toFixed(2);
+const mlabel=g=>"最佳模型";
+const pct=v=>Math.round((v+1)*50)+"%";
+
+function drawStatic(){
+  const s=$("board");s.innerHTML="";const files="abcdefghi";
+  for(let c=0;c<9;c++){el("text",{x:cx(c)+CS/2,y:16,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s).textContent=files[c];}
+  const topGoal=FL?"var(--b-soft)":"var(--a-soft)", botGoal=FL?"var(--a-soft)":"var(--b-soft)";
+  for(let r=0;r<9;r++){el("text",{x:8,y:cy(r)+CS/2+4,"text-anchor":"middle",fill:"var(--muted)","font-size":12},s).textContent=9-dr(r);
+    for(let c=0;c<9;c++)el("rect",{x:cx(c),y:cy(r),width:CS,height:CS,rx:6,fill:r===0?topGoal:r===8?botGoal:"var(--cell)",stroke:"var(--cell-edge)"},s);}
+  ["lastmove","walls","overlay","targets"].forEach(id=>el("g",{id},s));
+  const pa=el("g",{id:"pawnA",class:"pawn"},s);el("polygon",{points:"0,-17 17,0 0,17 -17,0",fill:"var(--a)",stroke:"#e8fbff","stroke-width":2},pa);
+  const pb=el("g",{id:"pawnB",class:"pawn"},s);
+  el("polygon",{points:[...Array(6)].map((_,i)=>{const t=Math.PI/3*i-Math.PI/2;return `${16*Math.cos(t)},${16*Math.sin(t)}`}).join(" "),fill:"var(--b)",stroke:"#ffe3f3","stroke-width":2},pb);
+  el("rect",{id:"ghost",rx:3,opacity:0,"pointer-events":"none"},s);
+}
+function initBoardEvents(){const s=$("board");s.addEventListener("mousemove",hover);s.addEventListener("mouseleave",()=>$("ghost").setAttribute("opacity",0));s.addEventListener("click",clickBoard);}
+function drawMark(g,a,color,label,dashed){
+  const d=decode(a);
+  if(d.kind==="m"){el("circle",{cx:cx(d.c)+CS/2,cy:cy(dr(d.r))+CS/2,r:CS/2-4,fill:"none",stroke:color,"stroke-width":3,"stroke-dasharray":dashed?"5 4":""},g);
+    if(label){const t=el("text",{x:cx(d.c)+CS/2,y:cy(dr(d.r))+CS/2+5,"text-anchor":"middle",fill:color,"font-size":13,"font-weight":700},g);t.textContent=label;}}
+  else{const r=wallRect(d.kind,d.i,d.j);el("rect",Object.assign(r,{rx:3,fill:color,opacity:dashed?.45:.9,stroke:color,"stroke-width":dashed?2:0}),g);}
+}
+function svgPt(e){const s=$("board"),p=s.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(s.getScreenCTM().inverse());}
+function slotAt(e){const p=svgPt(e);const cl=v=>Math.max(0,Math.min(7,v));return {i:di(cl(Math.round((p.y-TOP+GAP/2)/STEP)-1)),j:cl(Math.round((p.x-PAD+GAP/2)/STEP)-1)};}
+function wallAction(kind,i,j){return (kind==="h"?H_OFF:V_OFF)+i*8+j;}
+function myTurn(){return st&&!st.winner&&st.turn===st.human&&!busy&&revSel===null;}
+function myWalls(){return st.w[st.human==="A"?0:1];}
+function wallReason(kind,i,j){
+  const has=(k,a,b)=>st[k].some(([x,y])=>x===a&&y===b);
+  if(has("h",i,j)||has("v",i,j))return "跟已經存在的牆交叉或重疊";
+  if(kind==="h"&&(has("h",i,j-1)||has("h",i,j+1)))return "跟旁邊的橫牆重疊";
+  if(kind==="v"&&(has("v",i-1,j)||has("v",i+1,j)))return "跟旁邊的直牆重疊";
+  return "放下去會讓某一方完全沒有路可以走到終點（不能把人封死）";
+}
+function wallAt(e){
+  const p=svgPt(e);
+  for(const kind of ["h","v"])for(const [i,j] of st[kind]){const r=wallRect(kind,i,j);
+    if(p.x>=r.x-6&&p.x<=r.x+r.width+6&&p.y>=r.y-6&&p.y<=r.y+r.height+6)return {kind,i,j};}
+  return null;
+}
+function hover(e){
+  const g=$("ghost");
+  if(mode==="break"&&myTurn()){const w=wallAt(e);if(!w){g.setAttribute("opacity",0);return;}
+    const r=wallRect(w.kind,w.i,w.j);for(const k in r)g.setAttribute(k,r[k]);g.setAttribute("fill","#c084fc");g.setAttribute("opacity",.95);return;}
+  if(mode==="move"||!myTurn()){g.setAttribute("opacity",0);return;}
+  if(myWalls()===0){g.setAttribute("opacity",0);$("msg").innerHTML="<b style='color:var(--bad)'>你的牆已經用完了</b>，只能移動棋子";return;}
+  const {i,j}=slotAt(e),r=wallRect(mode,i,j),ok=legal.has(wallAction(mode,i,j));
+  for(const k in r)g.setAttribute(k,r[k]);g.setAttribute("fill",ok?"var(--ok)":"var(--bad)");g.setAttribute("opacity",.75);
+}
+function clickBoard(e){
+  if(mode==="break"&&myTurn()){const w=wallAt(e);if(!w){$("msg").innerHTML="點一面<b>已經存在的牆</b>把它拆掉（按 Esc 取消）";return;}
+    (async()=>{busy=true;st=await api("/api/break",{action:wallAction(w.kind,w.i,w.j)});busy=false;setMode("move");
+      $("msg").innerHTML=`<b style="color:#c084fc">🔨 已拆掉 ${w.kind==="h"?"橫":"直"}牆</b>，現在照常下你這一步`;})();return;}
+  if(mode==="move"||!myTurn())return;const {i,j}=slotAt(e),a=wallAction(mode,i,j);
+  if(legal.has(a)){setMode("move");send(a);return;}
+  $("msg").innerHTML=myWalls()===0?"<b style='color:var(--bad)'>你的 10 面牆已經全部用完了</b>，只能移動棋子":`<b style='color:var(--bad)'>這裡不能放牆</b>：${wallReason(mode,i,j)}`;
+}
+async function api(path,body){return LOCAL.api(path,body||{});}
+let extraArmed=false;
+async function send(a){
+  const extra=extraArmed&&a<81;busy=true;hint=null;$("hintBox").style.display="none";
+  $("msg").innerHTML=extra?"…":"AI 思考中…";render();
+  st=await api("/api/move",{action:a,extra});busy=false;if(extra)extraArmed=false;render();
+  if(st.extra_pending)$("msg").innerHTML=`<b style="color:#c084fc">👟 多走一格</b>：再走一步（這一步只能移動棋子）`;
+}
+function setMode(m){mode=m;$("mMove").classList.toggle("on",m==="move");$("mH").classList.toggle("on",m==="h");$("mV").classList.toggle("on",m==="v");$("cBreak").classList.toggle("on",m==="break");$("ghost").setAttribute("opacity",0);render();}
+
+function drawPos(pos){
+  [[0,"pawnA"],[1,"pawnB"]].forEach(([k,id])=>$(id).style.transform=`translate(${cx(pos.p[k][1])+CS/2}px,${cy(dr(pos.p[k][0]))+CS/2}px)`);
+  const wg=$("walls");wg.innerHTML="";const lastA=(revSel===null&&st.last)?st.last.a:-1;
+  for(const kind of ["h","v"])for(const [i,j] of pos[kind])el("rect",Object.assign(wallRect(kind,i,j),{rx:3,fill:wallAction(kind,i,j)===lastA?"var(--wall-new)":"var(--wall)"}),wg);
+  [[0,"wA"],[1,"wB"]].forEach(([k,id])=>$(id).innerHTML=[...Array(10)].map((_,i)=>`<i class="${i<pos.w[k]?"on":""}"></i>`).join(""));
+}
+function render(){
+  if(!st)return;legal=new Set(st.legal);
+  if(FL!==(st.human==="A")){FL=st.human==="A";drawStatic();}
+  const ov=$("overlay");ov.innerHTML="";const lm=$("lastmove");lm.innerHTML="";const tg=$("targets");tg.innerHTML="";
+  if(revSel!==null){
+    const it=rev.items[revSel];drawPos(it.pos);
+    drawMark(ov,it.played_a,"var(--bad)",it.played_a<81?"你":"",true);
+    if(it.best!==it.played_a)drawMark(ov,it.best,"var(--ok)",it.best<81?"佳":"",false);
+    $("banner").style.display="flex";
+    $("bannerTxt").innerHTML=`覆盤中：第 ${it.ply} 手 · 紅虛線＝你下的 <b>${it.played}</b>，綠色＝AI 建議 <b>${it.best_name}</b>`;
+  } else {
+    $("banner").style.display="none";drawPos(st);
+    if(st.last&&st.last.prev){const [r,c]=st.last.prev;el("rect",{x:cx(c)+3,y:cy(dr(r))+3,width:CS-6,height:CS-6,rx:5,fill:"none",stroke:st.last.who==="A"?"var(--a)":"var(--b)","stroke-dasharray":"4 3"},lm);}
+    if(hint&&myTurn())drawMark(ov,hint.best,"var(--hint)",hint.best<81?"★":"",false);
+    if(myTurn()&&mode==="move")for(const a of st.legal)if(a<81){const r=Math.floor(a/9),c=a%9;
+      const g=el("g",{class:"target"},tg);el("rect",{x:cx(c),y:cy(dr(r)),width:CS,height:CS,fill:"transparent"},g);
+      el("circle",{cx:cx(c)+CS/2,cy:cy(dr(r))+CS/2,r:7,fill:st.human==="A"?"var(--a)":"var(--b)",opacity:.85},g);
+      g.addEventListener("click",ev=>{ev.stopPropagation();send(a);});}
+  }
+  $("nameA").textContent="A "+(st.human==="A"?"（你）":`（AI ${mlabel(st.model)}）`);$("nameB").textContent="B "+(st.human==="B"?"（你）":`（AI ${mlabel(st.model)}）`);
+  $("plA").classList.toggle("turn",!st.winner&&st.turn==="A");$("plB").classList.toggle("turn",!st.winner&&st.turn==="B");
+  let m="";
+  if(st.winner){m=st.winner==="draw"?"<b>和局</b>":(st.winner===st.human?"<b style='color:var(--ok)'>你贏了！</b>":"<b style='color:var(--bad)'>AI 贏了</b>")+"　可以按「📋 覆盤」看看關鍵的幾手";}
+  else if(st.turn===st.human)m=st.last?`AI 剛下了 <b>${st.last.name}</b>，輪到你`:"輪到你（你是先手）";
+  if(!busy)$("msg").innerHTML=m;
+  if(st.ai){const aiSide=st.human==="A"?"B":"A",vA=aiSide==="A"?st.ai.search_v:-st.ai.search_v;
+    $("aiTxt").innerHTML=`AI（${aiSide}）自評 <b>${fmt(st.ai.search_v)}</b>（網路直覺 ${fmt(st.ai.net_v)}）<br>考慮的候選：${st.ai.top.map(([n,p])=>`${n} ${Math.round(p*100)}%`).join("、")}`;
+    $("meterA").style.width=`${50+50*vA}%`;}
+  else{$("aiTxt").textContent="—";$("meterA").style.width="50%";}
+  $("hint").disabled=!myTurn();$("review").disabled=busy||!st.moves.some(x=>x.who===st.human);
+  if(st.cheat){$("cheatBar").style.display="inline-flex";
+    $("cBreakN").textContent=`（剩 ${st.cheats.break}）`;$("cExtraN").textContent=`（剩 ${st.cheats.extra}）`;
+    $("cBreak").disabled=!myTurn()||st.cheats.break<=0||st.extra_pending||!(st.h.length+st.v.length);
+    $("cExtra").disabled=!myTurn()||st.cheats.extra<=0||st.extra_pending;
+    $("cExtra").classList.toggle("on",extraArmed);
+    if(st.extra_pending&&!busy)$("msg").innerHTML=`<b style="color:#c084fc">👟 多走一格</b>：再走一步（這一步只能移動棋子）`;
+    if(extraArmed&&!busy&&!st.extra_pending)$("msg").innerHTML=`<b style="color:#c084fc">👟 多走一格已啟動</b>：這回合移動棋子後可以再走一格`;}
+  const mv=$("moves");mv.innerHTML="";
+  for(let i=0;i<st.moves.length;i+=2){const n=document.createElement("div");n.className="n";n.textContent=(i/2+1)+".";mv.appendChild(n);
+    for(const k of [i,i+1]){const d=document.createElement("div");if(k<st.moves.length){d.textContent=st.moves[k].name;d.style.color=st.moves[k].who==="A"?"var(--a)":"var(--b)";if(/[hv]$/.test(st.moves[k].name))d.classList.add("wl");}mv.appendChild(d);}}
+  mv.scrollTop=mv.scrollHeight;
+}
+async function doHint(){
+  if(!myTurn())return;busy=true;$("msg").textContent="教練思考中…";render();
+  hint=await api("/api/hint",{});busy=false;
+  if(hint.error){$("msg").textContent=hint.error;hint=null;return;}
+  $("hintBox").style.display="block";
+  $("hintTxt").innerHTML=`AI 建議 <b style="color:var(--hint)">${hint.top[0].name}</b>，你目前的勝算約 <b>${pct(hint.v)}</b><br>候選：${hint.top.map(t=>`${t.name} ${Math.round(t.p*100)}%`).join("、")}<br><span style="font-size:12px;color:var(--muted)">棋盤上的黃色標記就是建議的一手</span>`;
+  render();
+}
+async function doReview(){
+  busy=true;$("msg").textContent="覆盤分析中…（每一手都重新評估，需要一點時間）";render();
+  rev=await api("/api/review",{});busy=false;revSel=null;
+  const box=$("revBox"),list=$("revList");box.style.display="block";list.innerHTML="";
+  if(!rev.items.length){$("revSum").textContent="還沒有你的著手可以分析";render();return;}
+  const worst=[...rev.items].sort((a,b)=>b.drop-a.drop).filter(x=>x.drop>=0.15);
+  $("revSum").innerHTML=`每手 ${rev.sims} 次模擬重新評估。` + (worst.length?`共 <b>${worst.length}</b> 手失誤（勝算掉 7.5% 以上），最大的在第 <b>${worst[0].ply}</b> 手。點一列可以在棋盤上看。`:"沒有明顯失誤，下得很好！");
+  rev.items.forEach((it,idx)=>{
+    const d=document.createElement("div");d.className="ri";
+    const tag=it.drop>=0.35?'<span class="tag big">大失誤</span>':it.drop>=0.15?'<span class="tag mid">失誤</span>':(it.best===it.played_a?'<span class="tag ok">最佳</span>':'<span class="tag ok">可以</span>');
+    const w=Math.min(100,it.drop*100);
+    d.innerHTML=`<span style="color:var(--muted)">#${it.ply}</span><div><b>${it.played}</b>${it.best!==it.played_a?` <span style="color:var(--muted)">→ 建議 ${it.best_name}</span>`:""}<div class="bar"><div style="width:${w}%;background:${it.drop>=0.35?"var(--bad)":"#ff9f43"}"></div></div></div><span style="text-align:right">${tag}<br><span style="font-size:12px;color:var(--muted)">${pct(it.v_before)}→${pct(it.v_after)}</span></span>`;
+    d.onclick=()=>{revSel=idx;document.querySelectorAll(".ri").forEach((x,i)=>x.classList.toggle("sel",i===idx));render();};
+    list.appendChild(d);
+  });
+  render();
+}
+async function loadModels(){
+  const sel=$("model");sel.innerHTML="";
+  [...st.models].reverse().forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=mlabel(g)+(g===st.models[st.models.length-1]?"（最新）":"");sel.appendChild(o);});
+  sel.value=st.model;
+}
+$("mMove").onclick=()=>setMode("move");$("mH").onclick=()=>setMode("h");$("mV").onclick=()=>setMode("v");
+$("newg").onclick=async()=>{busy=true;extraArmed=false;$("msg").textContent="準備中…";hint=null;rev=null;revSel=null;$("hintBox").style.display="none";$("revBox").style.display="none";
+  st=await api("/api/new",{human:$("side").value,sims:+$("sims").value});busy=false;setMode("move");};
+$("undo").onclick=async()=>{busy=true;extraArmed=false;hint=null;revSel=null;$("hintBox").style.display="none";st=await api("/api/undo",{});busy=false;render();};
+$("hint").onclick=doHint;$("review").onclick=doReview;
+$("cBreak").onclick=()=>{if(mode==="break"){setMode("move");return;}setMode("break");$("msg").innerHTML="🔨 點一面牆把它拆掉（按 Esc 取消）";};
+$("cExtra").onclick=()=>{extraArmed=!extraArmed;setMode("move");};
+$("exitRev").onclick=()=>{revSel=null;document.querySelectorAll(".ri").forEach(x=>x.classList.remove("sel"));render();};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;const k=e.key.toLowerCase();if(k==="h")setMode("h");else if(k==="v")setMode("v");else if(k==="escape"){extraArmed=false;setMode("move");$("exitRev").click();}else if(k==="?"||k==="/")doHint();});
+drawStatic();initBoardEvents();$("msg").textContent="載入 AI 模型中…";busy=true;
+LOCAL.init().then(()=>api("/api/state")).then(s=>{st=s;busy=false;$("side").value=s.human;render();}).catch(e=>{$("msg").textContent="模型載入失敗："+e;});
+</script>
+</body>
+</html>
